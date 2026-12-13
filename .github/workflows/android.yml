@@ -30,12 +30,21 @@ jobs:
           mkdir -p project
           unzip -o RuzgarBot_Android_Starter.zip -d project
 
-      - name: APK derle
-        run: gradle -p project assembleDebug
+      - name: Proje klasörünü bul ve derle
+        run: |
+          SETTINGS=$(find project -name settings.gradle.kts -print -quit)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts bulunamadı"
+            find project -maxdepth 4 -type f
+            exit 1
+          fi
+          BUILD_DIR=$(dirname "$SETTINGS")
+          echo "Proje klasörü: $BUILD_DIR"
+          gradle -p "$BUILD_DIR" assembleDebug
 
       - name: APK dosyasını kaydet
         uses: actions/upload-artifact@v4
         with:
           name: RuzgarBot-debug-apk
-          path: project/app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
           
